@@ -16,7 +16,10 @@
 // From Nov 20 the Facebook Story's swipe-up link ?from=facebook-story counts as facebook-story, and a group post's first
 // comment ?from=group-MMDD as group-MMDD, one campaign per post. From Nov 23 a Pinterest pin links ?from=pin-<slug> and
 // counts as pin-<slug> (one campaign per pin).
+// From Dec 4 (the owner, "publish") only an iPhone or iPad is forwarded: any other phone or computer stays on this page, which
+// says the app is on iPhone now (Android later), instead of landing on an App Store web page it can't use.
 var LIVE = true;
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 var AD = location.search.match(/[?&]from=ad-([a-z0-9][a-z0-9-]{0,39})(?:&|$)/) || [];
 var BIO = location.search.match(/[?&]from=bio-(tiktok|instagram|facebook|youtube)(?:&|$)/) || [];
 var GROUP = location.search.match(/[?&]from=(group-(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01]))(?:&|$)/) || [];
@@ -24,7 +27,7 @@ var PIN = location.search.match(/[?&]from=(pin-[a-z0-9][a-z0-9-]{0,35})(?:&|$)/)
 var FROM = location.search.match(/[?&]from=(tiktok|instagram|facebook|youtube)(-ad|-story)?(?:&|$)/) || [];
 var REDEEM = {};
 var APP_STORE = AD[1] && Object.prototype.hasOwnProperty.call(REDEEM, AD[1]) ? REDEEM[AD[1]] : "https://apps.apple.com/app/apple-store/id6818412629?pt=129544938&ct=" + (AD[1] ? AD[1] : BIO[1] ? "bio-" + BIO[1] : GROUP[1] ? GROUP[1] : PIN[1] ? PIN[1] : FROM[1] === "facebook" && FROM[2] === "-story" ? "facebook-story" : FROM[1] ? (FROM[2] === "-ad" ? "ad-" : FROM[2] === "-story" ? "story-" : "bio-") + FROM[1] : "get-direct") + "&mt=8";
-if (LIVE) location.replace(APP_STORE);
+if (LIVE && IOS) location.replace(APP_STORE);
 </script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css?v=a00f2766">
@@ -36,8 +39,10 @@ if (LIVE) location.replace(APP_STORE);
 <div class="launch"><p><strong>Perimenopause meal ideas, made for how you feel.</strong></p><div class="store-links"><a class="store-icon" href="https://apps.apple.com/app/apple-store/id6818412629?pt=129544938&ct=website&mt=8"><img src="/app-icon.png" alt="Get Hot Flash Kitchen on the App Store" width="80" height="80"></a><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6818412629?pt=129544938&ct=website&mt=8"><img src="/app-store-badge.svg" alt="Get Hot Flash Kitchen on the App Store" height="54"></a></div><p class="tap">Tap the icon to get the app.</p><p class="android">On iPhone now. Android is coming later — follow us to hear first.</p></div>
 <p id="open-store" hidden><a href="https://apps.apple.com/app/apple-store/id6818412629?pt=129544938&ct=website&mt=8">Open in the App Store</a></p>
 <script>
-// An ad visit whose forward to the App Store was blocked: the plain link above, to the same campaign link (ad visits only).
-if (AD[1]) { var o = document.getElementById("open-store"); o.firstChild.href = APP_STORE; o.hidden = false; }
+// An ad visit whose forward to the App Store was blocked: the plain link above, to the same campaign link (ad visits on an
+// iPhone or iPad only). Anywhere else "Tap the icon to get the app." is hidden and the iPhone-now, Android-later line stays.
+if (!IOS) document.querySelector(".tap").hidden = true;
+else if (AD[1]) { var o = document.getElementById("open-store"); o.firstChild.href = APP_STORE; o.hidden = false; }
 </script>
 <p>Hot Flash Kitchen gives you meal ideas for how you feel today, from 20 cuisines. And with Partner Mode, the person who loves you gets an easy way to help.</p>
 </main>
